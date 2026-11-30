@@ -22,7 +22,7 @@ jobs:
           URL: ${{ secrets.ROADTRIP_SHEET_URL }}
           KEY: ${{ secrets.ROADTRIP_ACCESS_KEY }}
         run: |
-          if [ -z "$URL" ]; then echo "::warning::ROADTRIP_SHEET_URL secret not set; places.json left as is"; exit 0; fi
+          if [ -z "$URL" ]; then echo "::error::ROADTRIP_SHEET_URL secret is empty or not set"; exit 1; fi
           curl -sSfL --get "$URL" --data-urlencode "action=getData" --data-urlencode "key=$KEY" -o sheet.json
           python tools/build-catalog.py sheet.json
           rm sheet.json
