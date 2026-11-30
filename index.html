@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>USA Tour Guide</title>
+    <meta name="description" content="Short, friendly stories about towns, rivers and sights across the USA, to read or hear. Pick a state on the map.">
+    <meta property="og:title" content="USA Tour Guide">
+    <meta property="og:description" content="Stories about towns, rivers and sights across the USA, to read or hear.">
+    <meta name="theme-color" content="#1f5f45">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Trirong:wght@500;600;700&amp;family=Noto+Sans+Telugu:wght@400;600&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <!-- Same look as Roadtrip LiveRoad: its stylesheet is shared, then this app's few extras -->
+    <link rel="stylesheet" href="https://suryarao.in/roadtrip-liveroad/style.css">
+    <link rel="stylesheet" href="guide.css?v=1">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1><a href="#" class="home-link"><svg class="ic"><use href="#i-map-pin"/></svg> <span data-i18n="gTitle">USA Tour Guide</span></a></h1>
+                <p class="tagline" data-i18n="gTagline">Stories about the places of America, to read or hear</p>
+            </div>
+            <div class="count-box">
+                <select id="langSelect" class="lang-mini" aria-label="Language">
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+        <div id="toast" class="toast" role="status" style="display: none;"></div>
+
+        <!-- Home: the US map -->
+        <section id="view-home" class="view">
+            <div class="section-head">
+                <h2><svg class="ic"><use href="#i-flag"/></svg> <span data-i18n="gPick">Pick a state</span></h2>
+                <p id="homeSub"></p>
+            </div>
+            <div id="usMap" class="us-map" role="group" aria-label="Map of the United States"></div>
+            <div class="map-legend">
+                <span><i class="sw on"></i> <span data-i18n="gHas">Has stories</span></span>
+                <span><i class="sw"></i> <span data-i18n="gSoon">Coming as we travel</span></span>
+            </div>
+            <div class="section-head"><h2><svg class="ic"><use href="#i-list"/></svg> <span data-i18n="gStates">States with stories</span></h2></div>
+            <div id="stateList" class="cards state-cards"></div>
+        </section>
+
+        <!-- One state: its places -->
+        <section id="view-state" class="view" style="display: none;">
+            <div class="drive-head">
+                <div>
+                    <a href="#" class="link-btn back-link"><svg class="ic"><use href="#i-chevron-right"/></svg> <span data-i18n="gAll">All states</span></a>
+                    <h2 id="stateTitle"></h2>
+                    <p id="stateSub" class="muted"></p>
+                </div>
+            </div>
+            <div id="stateMap" class="map"></div>
+            <div id="kindChips" class="chips" role="group" aria-label="Kinds of places"></div>
+            <div class="sort-row">
+                <label for="sortSelect" data-i18n="gOrder">Order</label>
+                <select id="sortSelect" class="text-input sort-select"></select>
+            </div>
+            <div id="placeList" class="place-list guide-list"></div>
+        </section>
+
+        <p class="footer-note"><span data-i18n="gFoot">Stories written for road trips with</span> <a href="https://suryarao.in/roadtrip-liveroad/">Roadtrip LiveRoad</a>.
+            Maps &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors; summaries from Wikipedia.</p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <!-- Shared with Roadtrip LiveRoad: icons, helpers, the guide's voice, languages and the stop tiles -->
+    <script src="https://suryarao.in/roadtrip-liveroad/icons.js"></script>
+    <script src="https://suryarao.in/roadtrip-liveroad/common.js"></script>
+    <script src="https://suryarao.in/roadtrip-liveroad/guide.js"></script>
+    <script src="https://suryarao.in/roadtrip-liveroad/i18n.js"></script>
+    <script src="https://suryarao.in/roadtrip-liveroad/tiles.js"></script>
+    <script src="app.js?v=1"></script>
+</body>
+</html>
