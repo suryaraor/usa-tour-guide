@@ -85,7 +85,7 @@
 
         <div class="states" id="states"></div>
         <p class="footer-note">
-            <b>Text</b>: what the guide knows (a Wikipedia summary, or a first note written when the trip was planned).
+            <b>Wiki text</b>: source text saved in the trip sheet during a live trip (a Wikipedia summary, or a first note written when the trip was planned). Stories can be written without it, so this column may trail Story.
             <b>Story</b>: the finished English story, written for the ear (<a href="https://github.com/suryaraor/roadtrip-liveroad/blob/main/tools/NOTE-STYLE.md">style guide</a>).
             <b>Telugu</b>: the Telugu story. <b>Audio</b>: a recording of exactly that story in each language.
             Updates on its own every 5 minutes. Places come from <a href="../">USA Tour Guide</a>.
@@ -130,7 +130,7 @@
         }
     }
 
-    const COLS = [['text', 'Text'], ['story', 'Story'], ['telugu', 'Telugu'], ['aen', 'Audio EN'], ['ate', 'Audio TE']];
+    const COLS = [['text', 'Wiki text'], ['story', 'Story'], ['telugu', 'Telugu'], ['aen', 'Audio EN'], ['ate', 'Audio TE']];
     const done = (list, k) => list.filter((p) => p[k] === 'ok' || (k === 'text' && p[k] === 'part')).length;
     const pct = (n, d) => (d ? Math.round((100 * n) / d) : 0);
     const badge = (v, k) => v === 'ok' ? '<i class="s ok">✓</i>' : v === 'part' ? '<i class="s part">Wiki</i>'
