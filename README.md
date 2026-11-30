@@ -21,7 +21,7 @@ Both sites are served from suryarao.in, so nothing is copied:
 | Look (stylesheet, icons) | `roadtrip-liveroad/style.css`, `icons.js`; `guide.css` here adds only the map and list extras |
 | Voice, languages, stop tiles | `roadtrip-liveroad/guide.js`, `i18n.js`, `tiles.js`, `common.js` |
 | Stories, Telugu stories, highlights, recordings | `roadtrip-liveroad/notes-en.json`, `notes-te.json`, `highlights.json`, `audio/` (read live, every 5 minutes) |
-| The list of places, by state | `places.json` here, rebuilt from the trip sheet every 3 hours |
+| The list of places, by state | `places.json` here, rebuilt from the trip sheet every 15 minutes |
 
 A story enriched or re-recorded in Roadtrip LiveRoad appears here as soon as that site is pushed.
 A **new trip's places** appear when `places.json` is rebuilt by `.github/workflows/catalog.yml`. It needs two repository
