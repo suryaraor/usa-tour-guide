@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Guide Status</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#1f5f45">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Telugu:wght@400;600&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://suryarao.in/roadtrip-liveroad/style.css">
+    <link rel="stylesheet" href="../guide.css?v=1">
+    <style>
+        /* Status page: how far each place has come, from a plain summary to a recorded story */
+        .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; padding: 4px 20px 12px; }
+        .total { background: var(--tile); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+        .total .n { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .total .l { font-size: 12.5px; color: var(--muted); }
+        .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 6px; }
+        .bar i { display: block; height: 100%; background: var(--green); }
+        .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 20px 12px; }
+        .controls .text-input { flex: 1; min-width: 160px; padding: 8px 10px; }
+        .legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 20px 12px; font-size: 12.5px; color: var(--muted); }
+        .legend span { display: inline-flex; align-items: center; gap: 5px; }
+        .states { padding: 0 20px 16px; display: flex; flex-direction: column; gap: 8px; }
+        details.st { background: white; border: 1.5px solid var(--line); border-radius: 12px; }
+        details.st[open] { border-color: var(--green); }
+        details.st summary { list-style: none; cursor: pointer; padding: 10px 12px; display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: center; }
+        details.st summary::-webkit-details-marker { display: none; }
+        .code { width: 38px; height: 38px; border-radius: 10px; background: var(--green); color: white; display: grid; place-items: center; font-weight: 700; }
+        .st-name { font-weight: 600; }
+        .st-sub { font-size: 12.5px; color: var(--muted); }
+        .mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
+        .mini div { font-size: 11px; color: var(--muted); }
+        .mini .bar { margin-top: 3px; height: 5px; }
+        .rows { border-top: 1px solid var(--line); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+        th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; background: var(--tile); position: sticky; top: 0; }
+        td.nm { white-space: normal; min-width: 150px; }
+        td.nm a { color: var(--ink); text-decoration: none; font-weight: 600; }
+        td.nm a:hover { color: var(--green); text-decoration: underline; }
+        td.nm small { display: block; color: var(--faint); font-size: 11.5px; font-weight: 400; }
+        .s { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+        .s.ok { background: var(--green-soft); color: var(--green-dark); }
+        .s.part { background: var(--warn-soft); color: var(--warn); }
+        .s.old { background: var(--orange-soft); color: #8a4a0c; }
+        .s.no { background: var(--tile); color: var(--faint); }
+        .updated { font-size: 12.5px; color: var(--muted); padding: 14px 20px 6px; }
+        @media (max-width: 560px) { .mini { grid-template-columns: repeat(3, 1fr); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1><a href="../" class="home-link"><svg class="ic"><use href="#i-map-pin"/></svg> <span>Guide status</span></a></h1>
+                <p class="tagline">Text, stories and recordings for every place, by state</p>
+            </div>
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+        <p class="updated" id="updated">Loading…</p>
+        <div class="totals" id="totals"></div>
+
+        <div class="controls">
+            <div class="chips wrap" role="group" aria-label="Which places">
+                <button class="chip" data-scope="towns" aria-pressed="true">Towns</button>
+                <button class="chip" data-scope="all" aria-pressed="false">All places</button>
+            </div>
+            <div class="chips wrap" role="group" aria-label="Show">
+                <button class="chip" data-need="" aria-pressed="true">Everything</button>
+                <button class="chip" data-need="story" aria-pressed="false">Needs a story</button>
+                <button class="chip" data-need="audio" aria-pressed="false">Needs audio</button>
+            </div>
+            <input id="search" class="text-input" type="search" placeholder="Find a place or state" aria-label="Find a place or state">
+        </div>
+        <div class="legend">
+            <span><i class="s ok">✓</i> done</span>
+            <span><i class="s part">Wiki</i> Wikipedia summary only</span>
+            <span><i class="s old">old</i> recorded from an earlier version of the story</span>
+            <span><i class="s no">–</i> not yet</span>
+        </div>
+
+        <div class="states" id="states"></div>
+        <p class="footer-note">
+            <b>Text</b>: what the guide knows (a Wikipedia summary, or a first note written when the trip was planned).
+            <b>Story</b>: the finished English story, written for the ear (<a href="https://github.com/suryaraor/roadtrip-liveroad/blob/main/tools/NOTE-STYLE.md">style guide</a>).
+            <b>Telugu</b>: the Telugu story. <b>Audio</b>: a recording of exactly that story in each language.
+            Updates on its own every 5 minutes. Places come from <a href="../">USA Tour Guide</a>.
+        </p>
+    </div>
+
+    <script src="https://suryarao.in/roadtrip-liveroad/icons.js"></script>
+    <script>
+    const SHARED = 'https://suryarao.in/roadtrip-liveroad/';
+    const TOWNS = new Set(['city', 'town', 'village']);
+    const ui = { scope: 'towns', need: '', q: '', open: new Set() };
+    let data = null;
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    async function get(url) {
+        const r = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!r.ok) throw new Error(`${url}: ${r.status}`);
+        return r.json();
+    }
+    async function load() {
+        try {
+            const [cat, en, te, aen, ate] = await Promise.all([get('../places.json'), get(SHARED + 'notes-en.json'),
+                get(SHARED + 'notes-te.json'), get(SHARED + 'audio/en/index.json').catch(() => ({})), get(SHARED + 'audio/te/index.json').catch(() => ({}))]);
+            // A recording counts only while the story is the one it was made from (same check as the app)
+            const clip = (idx, note, id) => !idx[id] ? 'no' : note && idx[id].n === note.length ? 'ok' : 'old';
+            const places = cat.places.map((p) => ({
+                ...p,
+                text: p.note ? 'ok' : p.summary ? 'part' : 'no',
+                story: en[p.id] ? 'ok' : 'no',
+                telugu: te[p.id] ? 'ok' : 'no',
+                aen: en[p.id] ? clip(aen, en[p.id], p.id) : 'no',
+                ate: te[p.id] ? clip(ate, te[p.id], p.id) : 'no'
+            }));
+            data = { states: cat.states, places };
+            $('errorMessage').style.display = 'none';
+            $('updated').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+            render();
+        } catch (e) {
+            $('errorMessage').textContent = `Couldn't load the status: ${e.message}`;
+            $('errorMessage').style.display = '';
+        }
+    }
+
+    const COLS = [['text', 'Text'], ['story', 'Story'], ['telugu', 'Telugu'], ['aen', 'Audio EN'], ['ate', 'Audio TE']];
+    const done = (list, k) => list.filter((p) => p[k] === 'ok' || (k === 'text' && p[k] === 'part')).length;
+    const pct = (n, d) => (d ? Math.round((100 * n) / d) : 0);
+    const badge = (v, k) => v === 'ok' ? '<i class="s ok">✓</i>' : v === 'part' ? '<i class="s part">Wiki</i>'
+        : v === 'old' ? '<i class="s old">old</i>' : '<i class="s no">–</i>';
+
+    function render() {
+        if (!data) return;
+        const q = ui.q.toLowerCase();
+        let list = data.places.filter((p) => ui.scope === 'all' || TOWNS.has(p.kind));
+        const scoped = list;
+        if (ui.need === 'story') list = list.filter((p) => p.story !== 'ok');
+        if (ui.need === 'audio') list = list.filter((p) => p.story === 'ok' && (p.aen !== 'ok' || p.ate !== 'ok'));
+        if (q) list = list.filter((p) => p.name.toLowerCase().includes(q) || (data.states[p.state] || '').toLowerCase().includes(q) || p.state.toLowerCase() === q);
+
+        const all = scoped.length;
+        $('totals').innerHTML = [[all, ui.scope === 'all' ? 'places' : 'towns', null]].concat(COLS.map(([k, l]) => [done(scoped, k), l, pct(done(scoped, k), all)]))
+            .map(([n, l, p]) => `<div class="total"><div class="n">${n}</div><div class="l">${l}${p === null ? '' : ` · ${p}%`}</div>${p === null ? '' : `<div class="bar"><i style="width:${p}%"></i></div>`}</div>`).join('');
+
+        const by = {};
+        list.forEach((p) => (by[p.state] = by[p.state] || []).push(p));
+        const codes = Object.keys(by).sort((a, b) => (data.states[a] || a).localeCompare(data.states[b] || b));
+        $('states').innerHTML = codes.length ? codes.map((c) => {
+            const ps = by[c].sort((a, b) => a.name.localeCompare(b.name));
+            const mini = COLS.map(([k, l]) => { const p = pct(done(ps, k), ps.length); return `<div>${l} ${done(ps, k)}/${ps.length}<div class="bar"><i style="width:${p}%"></i></div></div>`; }).join('');
+            const rows = ps.map((p) => `<tr><td class="nm"><a href="../#/${c}/${encodeURIComponent(p.id)}">${esc(p.name)}</a><small>${esc(p.kind)}${p.population ? ` · ${Number(p.population).toLocaleString()} people` : ''}</small></td>${COLS.map(([k]) => `<td>${badge(p[k], k)}</td>`).join('')}</tr>`).join('');
+            return `<details class="st" data-state="${c}"${ui.open.has(c) || q ? ' open' : ''}><summary><span class="code">${c}</span><span><span class="st-name">${esc(data.states[c] || c)}</span> <span class="st-sub">· ${ps.length} ${ui.scope === 'all' ? 'places' : 'towns'}</span><div class="mini">${mini}</div></span></summary>
+                <div class="rows"><table><thead><tr><th>Place</th>${COLS.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></details>`;
+        }).join('') : '<p class="muted">Nothing matches.</p>';
+        document.querySelectorAll('details.st').forEach((d) => d.addEventListener('toggle', () => { d.open ? ui.open.add(d.dataset.state) : ui.open.delete(d.dataset.state); }));
+    }
+
+    document.querySelectorAll('[data-scope]').forEach((b) => b.onclick = () => { ui.scope = b.dataset.scope; document.querySelectorAll('[data-scope]').forEach((x) => x.setAttribute('aria-pressed', x === b)); render(); });
+    document.querySelectorAll('[data-need]').forEach((b) => b.onclick = () => { ui.need = b.dataset.need; document.querySelectorAll('[data-need]').forEach((x) => x.setAttribute('aria-pressed', x === b)); render(); });
+    $('search').oninput = (e) => { ui.q = e.target.value.trim(); render(); };
+    load();
+    setInterval(() => { if (document.visibilityState === 'visible') load(); }, 5 * 60000);
+    </script>
+</body>
+</html>
