@@ -1,0 +1,32 @@
+# Rebuilds places.json from the Roadtrip LiveRoad trip sheet, so places captured on a new trip appear here.
+# Needs the repository secret ROADTRIP_SHEET_URL (the sheet's Apps Script /exec URL) and, if the script has one,
+# ROADTRIP_ACCESS_KEY. Notes, translations and recordings don't need this: the page reads them live from
+# suryarao.in/roadtrip-liveroad/.
+name: Refresh places
+on:
+  schedule:
+    - cron: '17 */3 * * *'   # every 3 hours
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the trip sheet
+        env:
+          URL: ${{ secrets.ROADTRIP_SHEET_URL }}
+          KEY: ${{ secrets.ROADTRIP_ACCESS_KEY }}
+        run: |
+          if [ -z "$URL" ]; then echo "::warning::ROADTRIP_SHEET_URL secret not set; places.json left as is"; exit 0; fi
+          curl -sSfL --get "$URL" --data-urlencode "action=getData" --data-urlencode "key=$KEY" -o sheet.json
+          python tools/build-catalog.py sheet.json
+          rm sheet.json
+      - name: Commit if changed
+        run: |
+          git diff --quiet places.json && { echo "no change"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh places from the trip sheet" places.json
+          git push
